@@ -49,7 +49,7 @@ CHAT_MODEL_DEFAULT  = "llama-3.1-8b-instant"
 # Page config
 # ─────────────────────────────────────────────────────────────
 st.set_page_config(
-    page_title="NeMo Guardrails Classroom",
+    page_title="NeMo Guardrails Implementation",
     page_icon="🛡️",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -277,7 +277,7 @@ RAILS_STACKED = {
 # ─────────────────────────────────────────────────────────────
 with st.sidebar:
     st.title("🛡️ NeMo Guardrails")
-    st.caption("Hands-on classroom · 7 experiments")
+    st.caption("Hands-on implementation · 7 experiments")
     st.divider()
 
     st.subheader("🔑 Bring Your Own Key")
@@ -558,7 +558,7 @@ def render_experiment(exp_num: int):
 # Gate — require API keys before showing any experiment
 # ─────────────────────────────────────────────────────────────
 if not groq_main or not groq_guard:
-    st.title("🛡️ NeMo Guardrails Classroom")
+    st.title("🛡️ NeMo Guardrails Implementation")
     st.info("Enter your Groq API keys in the sidebar to begin.", icon="🔑")
 
     with st.expander("What will you learn?"):
@@ -587,7 +587,7 @@ if not groq_main or not groq_guard:
 # ─────────────────────────────────────────────────────────────
 # Main UI — section tabs with sub-navigation
 # ─────────────────────────────────────────────────────────────
-st.title("🛡️ NeMo Guardrails Classroom")
+st.title("🛡️ NeMo Guardrails Implementation")
 st.caption("7 experiments · progressive guardrail stacking · BYOK")
 st.divider()
 
