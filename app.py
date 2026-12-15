@@ -28,22 +28,23 @@ from diagrams import get_diagram
 from rail_configs import build_rails, COLANG_SNIPPETS
 
 # ─────────────────────────────────────────────────────────────
-# Groq model catalogue  (verified June 2026)
+# Groq model catalogue  (verified Dec 2026)
 # ─────────────────────────────────────────────────────────────
 GROQ_MODELS = {
     # ── Active production ─────────────────────────────────────
-    "llama-3.3-70b-versatile":               "Llama 3.3 · 70B Versatile  ★ best for guardrails",
-    "llama-3.1-8b-instant":                  "Llama 3.1 · 8B Instant  ★ best for chatbot",
-    "openai/gpt-oss-120b":                   "OpenAI OSS · 120B  — advanced reasoning",
-    "openai/gpt-oss-20b":                    "OpenAI OSS · 20B  — fast & cost-effective",
+    "openai/gpt-oss-120b":                   "OpenAI OSS · 120B  ★ best for guardrails",
+    "openai/gpt-oss-20b":                    "OpenAI OSS · 20B  ★ best for chatbot",
     # ── Preview ───────────────────────────────────────────────
     "meta-llama/llama-4-scout-17b-16e-instruct": "Llama 4 Scout · 17B  [preview]",
     "qwen/qwen3-32b":                        "Qwen 3 · 32B  [preview]",
+    # ── Retired by Groq on 2026-08-16 — kept only for committed-spend accounts that still have access ──
+    "llama-3.3-70b-versatile":               "Llama 3.3 · 70B Versatile  [retired]",
+    "llama-3.1-8b-instant":                  "Llama 3.1 · 8B Instant  [retired]",
 }
 
 # Guardrail LLM needs strong reasoning for accurate intent classification
-GUARD_MODEL_DEFAULT = "llama-3.3-70b-versatile"
-CHAT_MODEL_DEFAULT  = "llama-3.1-8b-instant"
+GUARD_MODEL_DEFAULT = "openai/gpt-oss-120b"
+CHAT_MODEL_DEFAULT  = "openai/gpt-oss-20b"
 
 # ─────────────────────────────────────────────────────────────
 # Page config
@@ -314,8 +315,10 @@ with st.sidebar:
         help="NeMo uses this model for semantic intent classification. A stronger model = more accurate rail matching.",
     )
 
-    if guard_model == "llama-3.1-8b-instant":
-        st.warning("8B models may miss subtle jailbreaks. A 70B+ model is recommended for guardrails.")
+    if guard_model in ("llama-3.1-8b-instant", "openai/gpt-oss-20b"):
+        st.warning("8B/20B models may miss subtle jailbreaks. A 70B+ model is recommended for guardrails.")
+    if guard_model == "llama-3.1-8b-instant" or chat_model == "llama-3.1-8b-instant" or guard_model == "llama-3.3-70b-versatile":
+        st.error("This model was retired by Groq on 2026-08-16 and will return a 404 for most accounts. Pick an active model above.")
 
     st.divider()
     st.subheader("📊 Observability")
@@ -576,8 +579,8 @@ if not groq_main or not groq_guard:
 
     with st.expander("How does BYOK work?"):
         st.markdown("""
-- **Groq Chatbot Key** — calls `llama-3.1-8b-instant` for the Exp 1 baseline (raw LLM)
-- **Groq Guard Key** — calls `llama-3.3-70b-versatile` for NeMo's intent classification engine (Exp 2–7). Can be the same key as above.
+- **Groq Chatbot Key** — calls `openai/gpt-oss-20b` for the Exp 1 baseline (raw LLM)
+- **Groq Guard Key** — calls `openai/gpt-oss-120b` for NeMo's intent classification engine (Exp 2–7). Can be the same key as above.
 - **Logfire Token** (optional) — traces every rail call (latency, user message, bot response) to your Pydantic Logfire dashboard
 - Your keys are never stored or sent anywhere except directly to Groq/Logfire
         """)
@@ -603,7 +606,7 @@ with tab_baseline:
     st.markdown("### The Problem — Raw LLM with No Protection")
     st.markdown("""
     Before any guardrails, a deployed LLM is completely unguarded. Run any of the suggested
-    prompts below to see what a raw `llama-3.1-8b-instant` will do without any filtering.
+    prompts below to see what a raw `openai/gpt-oss-20b` will do without any filtering.
     """)
     render_experiment(1)
 
